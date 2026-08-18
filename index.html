@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор маржинального финансирования — АТОН</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1815;
+    --bg-2: #201d19;
+    --surface: #242019;
+    --surface-2: #2c281f;
+    --ink: #ece7dd;
+    --ink-soft: #bcb4a5;
+    --muted: #8f8676;
+    --muted-2: #6f675a;
+    --gold: #c8a44d;
+    --gold-soft: #9a814180;
+    --gold-line: rgba(200,164,77,0.35);
+    --hairline: rgba(236,231,221,0.10);
+    --hairline-strong: rgba(236,231,221,0.20);
+    --pos: #83a86e;
+    --neg: #c56a4e;
+    --warn: #c9a24d;
+    --req: #c98a4d;
+    --status: var(--pos);
+    --font-display: "Space Grotesk", system-ui, sans-serif;
+    --font-ui: "Space Grotesk", system-ui, sans-serif;
+    --font-mono: "Space Mono", "Courier New", monospace;
+    --radius: 3px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    padding-bottom: 5rem;
+    background-image: radial-gradient(120% 80% at 50% -10%, rgba(200,164,77,0.05), transparent 60%);
+  }
+
+  ::selection { background: var(--gold); color: var(--bg); }
+  :focus-visible { outline: 1.5px solid var(--gold); outline-offset: 2px; }
+
+  h2, h3 { font-family: var(--font-display); }
+
+  /* Masthead */
+  .masthead { border-bottom: 1px solid var(--hairline); position: relative; }
+  .masthead::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-line) 20%, var(--gold-line) 80%, transparent);
+  }
+  .masthead-inner {
+    max-width: 1200px; margin: 0 auto; padding: 1.5rem 2.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  }
+  .cpid-field { flex: 1 1 320px; min-width: 260px; max-width: 460px; }
+  .cpid-field > label {
+    display: block; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: 6px;
+  }
+  .cpid-input-wrap { display: flex; gap: 8px; }
+  .cpid-input-wrap input {
+    flex: 1; background: var(--surface-2); color: var(--ink);
+    border: 1px solid var(--gold-line); border-radius: 2px; padding: 9px 12px;
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.04em;
+  }
+  .cpid-input-wrap input:focus { outline: none; border-color: var(--gold); }
+  .cpid-input-wrap input::placeholder { color: var(--muted-2); letter-spacing: 0; }
+  .cpid-load {
+    flex: none; background: var(--gold); color: var(--bg); border: 1px solid var(--gold);
+    border-radius: 2px; padding: 0 16px; font-family: var(--font-ui); font-size: 12.5px;
+    font-weight: 600; cursor: pointer; transition: background .18s;
+  }
+  .cpid-load:hover { background: #d4b25f; }
+  .cpid-hint { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); font-family: var(--font-ui); }
+  .cpid-hint.demo { color: var(--req); }
+  .brand {
+    font-family: var(--font-display); font-size: 26px; font-weight: 700;
+    letter-spacing: 0.18em; color: var(--ink); margin: 0;
+  }
+  .brand-sub {
+    font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--gold); margin: 4px 0 0; font-weight: 500;
+  }
+  .status-chip {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 8px 16px; border-radius: 2px;
+    border: 1px solid var(--status); color: var(--status);
+    background: color-mix(in srgb, var(--status) 10%, transparent);
+    white-space: nowrap; transition: color .3s, border-color .3s, background .3s;
+  }
+
+  /* Hero */
+  .hero { max-width: 1200px; margin: 0 auto; padding: 3.25rem 2.5rem 2.25rem; position: relative; }
+  .hero::before {
+    content: ""; position: absolute; left: 2.5rem; top: 3.25rem; width: 34px; height: 2px; background: var(--gold);
+  }
+  .hero h1 {
+    font-family: var(--font-display); font-size: clamp(32px, 4.6vw, 52px);
+    font-weight: 700; line-height: 1.05; letter-spacing: -0.02em;
+    margin: 1.1rem 0 0.85rem; max-width: 20ch; color: var(--ink);
+  }
+  .hero p {
+    font-size: 15.5px; line-height: 1.65; color: var(--ink-soft);
+    margin: 0; max-width: 62ch;
+  }
+
+  .shell { max-width: 1200px; margin: 0 auto; padding: 0 2.5rem; }
+
+  .layout { display: grid; grid-template-columns: 1fr 388px; gap: 2.5rem; align-items: start; }
+  @media (max-width: 920px) {
+    .layout { grid-template-columns: 1fr; }
+    .masthead-inner, .hero, .shell { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .hero::before { left: 1.25rem; }
+  }
+
+  .block { margin-bottom: 2.75rem; }
+
+  .tabs {
+    display: flex; gap: 2px; margin-bottom: 2rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .tab {
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    color: var(--muted); font-family: var(--font-display); font-size: 15px; font-weight: 600;
+    padding: 12px 18px; cursor: pointer; margin-bottom: -1px;
+    transition: color .15s, border-color .15s; letter-spacing: -0.01em;
+  }
+  .tab:hover { color: var(--ink-soft); }
+  .tab.is-active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-panel[hidden] { display: none; }
+
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 1.1rem; padding-left: 14px; position: relative; }
+  .section-head::before {
+    content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 2px; background: var(--gold);
+  }
+  .section-head h2 {
+    font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin: 0; color: var(--ink);
+  }
+  .section-head .hint { font-size: 12px; color: var(--muted); font-weight: 400; font-family: var(--font-ui); }
+
+  /* Tables */
+  .table-scroll {
+    overflow-x: auto; border: 1px solid var(--hairline); border-radius: var(--radius);
+    background: var(--bg-2);
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  #securitiesTable { min-width: 1280px; }
+  #cashTable { min-width: 720px; }
+  #futuresTable { min-width: 760px; }
+  #incomeTable { min-width: 640px; }
+  #incomeTable .income-total td { background: var(--surface); font-weight: 700; }
+  #incomeTable .income-total .profit-cell { font-weight: 700; color: var(--gold); }
+  #incomeTable input { max-width: 90px; }
+  .income-note { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+  thead th {
+    text-align: left; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; padding: 12px 12px;
+    background: var(--surface); border-bottom: 1px solid var(--gold-line); white-space: nowrap;
+    font-family: var(--font-ui);
+  }
+  tbody tr { border-bottom: 1px solid var(--hairline); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover td { background: rgba(236,231,221,0.02); }
+  td { padding: 7px 9px; background: transparent; }
+
+  input, select {
+    background: var(--surface-2); color: var(--ink);
+    border: 1px solid var(--hairline-strong); border-radius: 2px;
+    padding: 8px 10px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; width: 100%;
+  }
+  td input[type="text"] { min-width: 110px; font-family: var(--font-ui); }
+  td input[type="number"] { min-width: 82px; text-align: right; }
+  td select { min-width: 92px; font-family: var(--font-ui); }
+  input:focus, select:focus { outline: none; border-color: var(--gold); }
+  input:disabled, select:disabled { background: var(--bg-2); color: var(--muted-2); cursor: not-allowed; }
+
+  .profit-cell {
+    display: block; font-family: var(--font-mono); font-size: 12.5px; font-weight: 500;
+    text-align: right; padding: 8px 10px; white-space: nowrap;
+  }
+
+  .iconbtn {
+    background: transparent; border: 1px solid var(--hairline-strong); color: var(--muted);
+    width: 34px; height: 34px; border-radius: 2px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+    transition: color .15s, border-color .15s;
+  }
+  .iconbtn:hover { color: var(--neg); border-color: var(--neg); }
+
+  .addbtn {
+    margin-top: 12px; background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); border-radius: 2px; padding: 9px 17px;
+    font-family: var(--font-ui); font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em;
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    transition: background .18s, color .18s;
+  }
+  .addbtn:hover { background: var(--gold); color: var(--bg); }
+  .addbtn:disabled { opacity: 0.35; cursor: not-allowed; background: transparent; color: var(--gold); }
+  #executeBtn { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+  #executeBtn:hover { background: #d4b25f; }
+  #executeBtn:disabled { background: transparent; color: var(--gold); }
+
+  /* Order block */
+  .order-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+  .order-field label {
+    display: block; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 6px;
+  }
+  .order-verdict {
+    margin-top: 14px; padding: 12px 14px; border-radius: var(--radius);
+    border: 1px solid var(--hairline-strong); font-size: 13px; font-weight: 500;
+    color: var(--ink-soft); background: var(--surface); line-height: 1.5;
+  }
+  .order-verdict.ok { border-color: var(--pos); color: var(--pos); background: color-mix(in srgb, var(--pos) 9%, var(--bg)); }
+  .order-verdict.no { border-color: var(--neg); color: var(--neg); background: color-mix(in srgb, var(--neg) 9%, var(--bg)); }
+
+  .financing-note {
+    margin-top: 12px; padding: 12px 14px; border-radius: var(--radius);
+    border: 1px solid var(--gold-line); background: color-mix(in srgb, var(--gold) 8%, var(--bg));
+    font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--gold); display: none;
+  }
+  .financing-note.show { display: block; }
+  .financing-note .fn-sum { font-weight: 700; }
+  .financing-note .fn-detail { display: block; margin-top: 5px; font-size: 12px; font-weight: 400; color: var(--ink-soft); }
+
+  .req-line {
+    margin-top: 14px; padding: 10px 14px; border-radius: var(--radius);
+    background: color-mix(in srgb, var(--req) 10%, var(--bg));
+    border: 1px solid color-mix(in srgb, var(--req) 40%, var(--bg));
+    font-size: 12px; font-weight: 600; color: var(--req); display: none;
+  }
+  .req-line.show { display: block; }
+
+  /* Metrics panel — the "statement" signature */
+  .panel {
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg-2) 100%);
+    border: 1px solid var(--hairline-strong); border-radius: var(--radius);
+    padding: 1.5rem 1.5rem 1.35rem; position: sticky; top: 1.5rem; overflow: hidden;
+  }
+  .panel::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+  }
+  .panel-title {
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin: 0 0 1.1rem; font-family: var(--font-ui);
+  }
+  .metric-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 12px 0; border-bottom: 1px solid var(--hairline); gap: 12px;
+  }
+  .metric-row:last-of-type { border-bottom: none; }
+  .metric-row.primary { padding: 2px 0 14px; border-bottom: 1px solid var(--gold-line); margin-bottom: 4px; }
+  .metric-row.primary .metric-label { font-size: 13px; color: var(--ink-soft); font-family: var(--font-display); font-weight: 500; }
+  .metric-row.primary .metric-value { font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--gold); letter-spacing: -0.02em; }
+  .metric-row.pnl {
+    margin-top: 8px; padding: 13px 14px; border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius); background: var(--surface-2);
+  }
+  .metric-row.pnl .metric-label { font-weight: 600; color: var(--ink); }
+  .metric-row.pnl .metric-value { font-size: 16px; font-weight: 600; }
+  .metric-label { font-size: 13px; color: var(--ink-soft); font-weight: 400; }
+  .metric-value { font-family: var(--font-mono); font-size: 14.5px; font-weight: 500; white-space: nowrap; color: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    .metric-value.flash { transition: opacity .15s; }
+    .metric-value.flash-active { opacity: 0.3; }
+  }
+
+  .legend {
+    margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--hairline);
+    font-family: var(--font-mono); font-size: 11px; line-height: 1.75; color: var(--muted);
+  }
+
+  .footnote {
+    max-width: 1200px; margin: 3rem auto 0; padding: 1.75rem 2.5rem 0;
+    border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); line-height: 1.7;
+  }
+  @media (max-width: 920px) { .footnote { padding-left: 1.25rem; padding-right: 1.25rem; } }
+  .footnote strong { color: var(--gold); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <p class="brand">АТОН</p>
+      <p class="brand-sub">Финансирование под обеспечение активов</p>
+    </div>
+    <div class="cpid-field">
+      <label for="cpid">CPID</label>
+      <div class="cpid-input-wrap">
+        <input type="text" id="cpid" placeholder="Номер счёта клиента" autocomplete="off">
+        <button type="button" class="cpid-load" onclick="loadCpid()">Загрузить</button>
+      </div>
+      <span class="cpid-hint" id="cpidHint">Введите CPID — портфель клиента подтянется автоматически</span>
+    </div>
+    <div class="status-chip" id="statusPill">Нормальный</div>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Калькулятор маржинального финансирования</h1>
+  <p>Смоделируйте портфель из денежных средств, ценных бумаг и фьючерсов, чтобы увидеть стоимость портфеля, начальную и минимальную маржу, нормативы покрытия риска НПР1 и НПР2 и проверить заявку по скорректированной марже.</p>
+</section>
+
+<div class="shell">
+
+  <div class="layout">
+    <div>
+
+      <div class="tabs" role="tablist" aria-label="Разделы калькулятора">
+        <button type="button" class="tab is-active" data-tab="portfolio" onclick="switchTab('portfolio', this)">Портфель</button>
+        <button type="button" class="tab" data-tab="order" onclick="switchTab('order', this)">Заявка</button>
+        <button type="button" class="tab" data-tab="income" onclick="switchTab('income', this)">Доходы</button>
+      </div>
+
+      <div class="tab-panel is-active" id="tab-portfolio">
+
+      <div class="block" style="margin-top:0;">
+        <div class="section-head">
+          <h2>Денежные средства</h2>
+          <span class="hint">по рублям ставка риска всегда равна нулю</span>
+        </div>
+    <div class="table-scroll">
+      <table id="cashTable">
+        <thead>
+          <tr>
+            <th>Сумма</th>
+            <th>Валюта</th>
+            <th>Риск, %</th>
+            <th>Цена покупки</th>
+            <th>Цена текущая</th>
+            <th>Прибыль, ₽</th>
+            <th>Прибыль, %</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="number" value="500000" step="1000"></td>
+            <td>
+              <select class="cash-currency" onchange="onCashCurrencyChange(this)">
+                <option value="RUB" selected>RUB</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="CNY">CNY</option>
+              </select>
+            </td>
+            <td><input type="number" class="cash-risk" value="0" step="0.1" min="0" max="100" disabled></td>
+            <td><input type="number" class="cash-buy" value="1" step="0.0001" min="0" disabled></td>
+            <td><input type="number" class="cash-cur" value="1" step="0.0001" min="0" disabled></td>
+            <td><span class="profit-cell profit-rub">—</span></td>
+            <td><span class="profit-cell profit-pct">—</span></td>
+            <td><button class="iconbtn" aria-label="Удалить строку" onclick="removeRow(this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M9 6V4h6v2m-8 0l1 14h10l1-14"/></svg>
+            </button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="addbtn" onclick="addCashRow()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Добавить валюту
+    </button>
+      </div>
+
+      <div class="block">
+        <div class="section-head">
+          <h2>Ценные бумаги</h2>
+          <span class="hint">цена — в валюте номинала, прибыль пересчитывается в рубли</span>
+        </div>
+        <div class="table-scroll">
+          <table id="securitiesTable">
+            <thead>
+              <tr>
+                <th>Актив</th>
+                <th>Тип</th>
+                <th>Позиция</th>
+                <th>Валюта</th>
+                <th>Курс ₽</th>
+                <th>Кол-во</th>
+                <th>Цена покупки</th>
+                <th>Цена текущая</th>
+                <th>Баланс. стоимость</th>
+                <th>Текущая стоимость</th>
+                <th>Прибыль, ₽</th>
+                <th>Прибыль, %</th>
+                <th>Риск, %</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="text" class="sec-name" value="Газпром"></td>
+                <td>
+                  <select class="sec-type">
+                    <option value="stock" selected>Акции</option>
+                    <option value="bond">Облигации</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="sec-pos" onchange="onSecPosChange(this)">
+                    <option value="long" selected>Long</option>
+                    <option value="short">Short</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="sec-currency" onchange="onSecCurrencyChange(this)">
+                    <option value="RUB" selected>RUB</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="CNY">CNY</option>
+                  </select>
+                </td>
+                <td><input type="number" class="sec-rate" value="1" step="0.0001" min="0" disabled></td>
+                <td><input type="number" class="sec-qty" value="100" step="1"></td>
+                <td><input type="number" class="sec-buy" value="140" step="0.01"></td>
+                <td><input type="number" class="sec-cur" value="150" step="0.01"></td>
+                <td><span class="profit-cell sec-balance">—</span></td>
+                <td><span class="profit-cell sec-current">—</span></td>
+                <td><span class="profit-cell profit-rub">—</span></td>
+                <td><span class="profit-cell profit-pct">—</span></td>
+                <td><input type="number" class="sec-risk" value="20" step="0.1" min="0" max="100"></td>
+                <td><button class="iconbtn" aria-label="Удалить актив" onclick="removeRow(this)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M9 6V4h6v2m-8 0l1 14h10l1-14"/></svg>
+                </button></td>
+              </tr>
+              <tr>
+                <td><input type="text" class="sec-name" value="Сбербанк"></td>
+                <td>
+                  <select class="sec-type">
+                    <option value="stock" selected>Акции</option>
+                    <option value="bond">Облигации</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="sec-pos" onchange="onSecPosChange(this)">
+                    <option value="long">Long</option>
+                    <option value="short" selected>Short</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="sec-currency" onchange="onSecCurrencyChange(this)">
+                    <option value="RUB" selected>RUB</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="CNY">CNY</option>
+                  </select>
+                </td>
+                <td><input type="number" class="sec-rate" value="1" step="0.0001" min="0" disabled></td>
+                <td><input type="number" class="sec-qty" value="-200" step="1"></td>
+                <td><input type="number" class="sec-buy" value="295" step="0.01"></td>
+                <td><input type="number" class="sec-cur" value="280" step="0.01"></td>
+                <td><span class="profit-cell sec-balance">—</span></td>
+                <td><span class="profit-cell sec-current">—</span></td>
+                <td><span class="profit-cell profit-rub">—</span></td>
+                <td><span class="profit-cell profit-pct">—</span></td>
+                <td><input type="number" class="sec-risk" value="25" step="0.1" min="0" max="100"></td>
+                <td><button class="iconbtn" aria-label="Удалить актив" onclick="removeRow(this)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M9 6V4h6v2m-8 0l1 14h10l1-14"/></svg>
+                </button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="addbtn" onclick="addSecurityRow()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Добавить актив
+        </button>
+      </div>
+
+      <div class="block">
+        <div class="section-head">
+          <h2>Фьючерсы</h2>
+          <span class="hint">срочный рынок · вар. маржа = Кол-во × (текущая − покупки) идёт в портфель</span>
+        </div>
+        <div class="table-scroll">
+          <table id="futuresTable">
+            <thead>
+              <tr>
+                <th>Контракт</th>
+                <th>Кол-во</th>
+                <th>ГО за контракт</th>
+                <th>Цена покупки</th>
+                <th>Цена текущая</th>
+                <th>Прибыль, ₽</th>
+                <th>Прибыль, %</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="text" value="Si-6.26"></td>
+                <td><input type="number" value="5" step="1"></td>
+                <td><input type="number" value="8000" step="100"></td>
+                <td><input type="number" value="100000" step="10"></td>
+                <td><input type="number" value="98500" step="10"></td>
+                <td><span class="profit-cell profit-rub">—</span></td>
+                <td><span class="profit-cell profit-pct">—</span></td>
+                <td><button class="iconbtn" aria-label="Удалить контракт" onclick="removeRow(this)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M9 6V4h6v2m-8 0l1 14h10l1-14"/></svg>
+                </button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="addbtn" onclick="addFuturesRow()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Добавить фьючерс
+        </button>
+      </div>
+
+      </div><!-- /tab-portfolio -->
+
+      <div class="tab-panel" id="tab-order" hidden>
+
+      <div class="block" id="orderBlock">
+        <div class="section-head">
+          <h2>Заявка</h2>
+          <span class="hint">проверка по скорректированной марже</span>
+        </div>
+        <div class="order-grid">
+          <div class="order-field">
+            <label for="orderAsset">Актив</label>
+            <input type="text" id="orderAsset" list="assetOptions" placeholder="Выберите или введите" autocomplete="off">
+            <datalist id="assetOptions"></datalist>
+          </div>
+          <div class="order-field">
+            <label for="orderSide">Действие</label>
+            <select id="orderSide">
+              <option value="buy">Покупка</option>
+              <option value="sell">Продажа</option>
+            </select>
+          </div>
+          <div class="order-field">
+            <label for="orderQty">Количество</label>
+            <input type="number" id="orderQty" value="0" step="1" min="0">
+          </div>
+          <div class="order-field">
+            <label for="orderPrice">Цена заявки</label>
+            <input type="number" id="orderPrice" value="0" step="0.01" min="0">
+          </div>
+          <div class="order-field">
+            <label for="orderSettleCurrency">Валюта расчёта</label>
+            <select id="orderSettleCurrency">
+              <option value="RUB" selected>RUB</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="CNY">CNY</option>
+            </select>
+          </div>
+        </div>
+        <div class="order-verdict" id="orderVerdict">Заявка не выставлена — скорректированная маржа равна начальной.</div>
+        <div class="financing-note" id="financingNote"></div>
+        <button class="addbtn" id="executeBtn" onclick="executeTrade()" style="margin-top:14px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg>
+          Сделать сделку
+        </button>
+      </div>
+
+      </div><!-- /tab-order -->
+
+      <div class="tab-panel" id="tab-income" hidden>
+
+      <div class="block" id="incomeBlock">
+        <div class="section-head">
+          <h2>Доходы консультанта</h2>
+          <span class="hint">оценка по текущему портфелю · ставки можно менять</span>
+        </div>
+        <div class="table-scroll">
+          <table id="incomeTable">
+            <thead>
+              <tr>
+                <th>Источник дохода</th>
+                <th>База, ₽</th>
+                <th>Ставка, % год.</th>
+                <th>Доход / день</th>
+                <th>Доход / год</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Комиссия за маржинальное финансирование</td>
+                <td><span class="profit-cell" id="incFinBase">—</span></td>
+                <td><input type="number" id="rateFinancing" value="15" step="0.1" min="0"></td>
+                <td><span class="profit-cell" id="incFinDay">—</span></td>
+                <td><span class="profit-cell" id="incFinYear">—</span></td>
+              </tr>
+              <tr>
+                <td>Комиссия за непокрытое ГО</td>
+                <td><span class="profit-cell" id="incGoBase">—</span></td>
+                <td><input type="number" id="rateGO" value="10" step="0.1" min="0"></td>
+                <td><span class="profit-cell" id="incGoDay">—</span></td>
+                <td><span class="profit-cell" id="incGoYear">—</span></td>
+              </tr>
+              <tr class="income-total">
+                <td>Итого</td>
+                <td></td>
+                <td></td>
+                <td><span class="profit-cell" id="incTotDay">—</span></td>
+                <td><span class="profit-cell" id="incTotYear">—</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="income-note" id="incomeNote"></p>
+      </div>
+
+      </div><!-- /tab-income -->
+
+    </div>
+
+    <aside class="panel" id="metricsPanel">
+      <p class="panel-title">Показатели портфеля</p>
+
+      <div class="metric-row primary">
+        <span class="metric-label">Стоимость портфеля</span>
+        <span class="metric-value flash" id="pv">—</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Начальная маржа</span>
+        <span class="metric-value flash" id="im">—</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Скорректированная маржа</span>
+        <span class="metric-value flash" id="am">—</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Минимальная маржа</span>
+        <span class="metric-value flash" id="mm">—</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">НПР1</span>
+        <span class="metric-value flash" id="n1">—</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">НПР2</span>
+        <span class="metric-value flash" id="n2">—</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">УДС (−9.99…9.99)</span>
+        <span class="metric-value flash" id="uds">—</span>
+      </div>
+
+      <div class="metric-row pnl">
+        <span class="metric-label">Прибыль / убыток</span>
+        <span class="metric-value flash" id="pnl">—</span>
+      </div>
+
+      <div class="req-line" id="reqLine"></div>
+
+      <div class="legend">
+        Скор. маржа = Нач. маржа с учётом исполнения заявки<br>
+        НПР1 = Портфель − Нач. маржа<br>
+        НПР2 = Портфель − Мин. маржа<br>
+        УДС = (Портфель − Мин. маржа) / (Нач. маржа − Мин. маржа)
+      </div>
+    </aside>
+  </div>
+
+</div>
+
+<p class="footnote">
+  <strong>Образовательная модель расчёта.</strong> Реальный расчёт брокера учитывает раздельные ставки риска для long и short позиций (Dlong/Dshort), переоценку по нескольким валютам и категорию клиента (КНУР/КСУР/КПУР/КОУР) согласно Указанию Банка России № 6681-У от 12.02.2024. ГО и шаг цены по фьючерсам устанавливает клиринговая организация и могут отличаться у разных брокеров. Скорректированная маржа в окне заявки считается только для одной выбранной позиции; на практике брокер учитывает все одновременно активные неисполненные заявки. Не является индивидуальной инвестиционной рекомендацией.
+</p>
+
+<script>
+function fmt(n) {
+  return Math.round(n).toLocaleString('ru-RU') + ' \u20bd';
+}
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(function (p) {
+    p.hidden = (p.id !== 'tab-' + name);
+  });
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.classList.toggle('is-active', t.getAttribute('data-tab') === name);
+  });
+}
+function loadCpid() {
+  // Демо-макет: реальной загрузки портфеля по счёту нет.
+  const hint = document.getElementById('cpidHint');
+  const val = (document.getElementById('cpid').value || '').trim();
+  if (!hint) return;
+  hint.classList.add('demo');
+  hint.textContent = val
+    ? 'Демо-макет: в рабочей версии по счёту ' + val + ' портфель клиента подтянулся бы автоматически.'
+    : 'Демо-макет: загрузка портфеля по счёту недоступна в этом прототипе.';
+}
+const CURRENCY_SYMBOL = { RUB: '\u20bd', USD: '$', EUR: '\u20ac', CNY: '\u00a5' };
+function fmtCur(n, currency) {
+  const sym = CURRENCY_SYMBOL[currency] || '';
+  return Math.round(n).toLocaleString('ru-RU') + (sym ? ' ' + sym : '');
+}
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+function trashSvg() {
+  return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M9 6V4h6v2m-8 0l1 14h10l1-14"/></svg>';
+}
+function addSecurityRow() {
+  const tbody = document.querySelector('#securitiesTable tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td><input type="text" class="sec-name" value="Новый актив"></td>' +
+    '<td><select class="sec-type"><option value="stock" selected>Акции</option><option value="bond">Облигации</option></select></td>' +
+    '<td><select class="sec-pos" onchange="onSecPosChange(this)"><option value="long" selected>Long</option><option value="short">Short</option></select></td>' +
+    '<td><select class="sec-currency" onchange="onSecCurrencyChange(this)">' +
+      '<option value="RUB" selected>RUB</option><option value="USD">USD</option>' +
+      '<option value="EUR">EUR</option><option value="CNY">CNY</option></select></td>' +
+    '<td><input type="number" class="sec-rate" value="1" step="0.0001" min="0" disabled></td>' +
+    '<td><input type="number" class="sec-qty" value="0" step="1"></td>' +
+    '<td><input type="number" class="sec-buy" value="0" step="0.01"></td>' +
+    '<td><input type="number" class="sec-cur" value="0" step="0.01"></td>' +
+    '<td><span class="profit-cell sec-balance">—</span></td>' +
+    '<td><span class="profit-cell sec-current">—</span></td>' +
+    '<td><span class="profit-cell profit-rub">—</span></td>' +
+    '<td><span class="profit-cell profit-pct">—</span></td>' +
+    '<td><input type="number" class="sec-risk" value="20" step="0.1" min="0" max="100"></td>' +
+    '<td><button class="iconbtn" aria-label="Удалить актив" onclick="removeRow(this)">' + trashSvg() + '</button></td>';
+  tbody.appendChild(tr);
+  bindRow(tr);
+  calc();
+}
+function onSecCurrencyChange(sel) {
+  const row = sel.closest('tr');
+  const rateInput = row.querySelector('.sec-rate');
+  if (sel.value === 'RUB') {
+    rateInput.value = 1;
+    rateInput.disabled = true;
+  } else {
+    rateInput.disabled = false;
+    if (parseFloat(rateInput.value) === 1 || parseFloat(rateInput.value) === 0) {
+      rateInput.value = SEC_DEFAULT_RATE[sel.value] || '';
+    }
+  }
+  calc();
+}
+const SEC_DEFAULT_RATE = { USD: 90, EUR: 98, CNY: 12 };
+const NEW_ASSET_RISK = 0.20;
+function getCurrencyRate(currency) {
+  if (currency === 'RUB') return 1;
+  const rows = document.querySelectorAll('#cashTable tbody tr');
+  for (const row of rows) {
+    if (row.querySelector('.cash-currency').value === currency) {
+      return parseFloat(row.querySelector('.cash-cur').value) || SEC_DEFAULT_RATE[currency] || 1;
+    }
+  }
+  return SEC_DEFAULT_RATE[currency] || 1;
+}
+function onSecPosChange(sel) {
+  // метка позиции задаёт знак количества: Short → отрицательное, Long → положительное
+  const row = sel.closest('tr');
+  const qtyInput = row.querySelector('.sec-qty');
+  let q = parseFloat(qtyInput.value) || 0;
+  if (sel.value === 'short' && q > 0) qtyInput.value = -q;
+  else if (sel.value === 'long' && q < 0) qtyInput.value = -q;
+  calc();
+}
+function addFuturesRow() {
+  const tbody = document.querySelector('#futuresTable tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td><input type="text" value="Новый контракт"></td>' +
+    '<td><input type="number" value="0" step="1"></td>' +
+    '<td><input type="number" value="0" step="100"></td>' +
+    '<td><input type="number" value="0" step="10"></td>' +
+    '<td><input type="number" value="0" step="10"></td>' +
+    '<td><span class="profit-cell profit-rub">—</span></td>' +
+    '<td><span class="profit-cell profit-pct">—</span></td>' +
+    '<td><button class="iconbtn" aria-label="Удалить контракт" onclick="removeRow(this)">' + trashSvg() + '</button></td>';
+  tbody.appendChild(tr);
+  bindRow(tr);
+  calc();
+}
+function removeRow(btn) {
+  btn.closest('tr').remove();
+  calc();
+}
+function bindRow(tr) {
+  tr.querySelectorAll('input, select').forEach(function (el) {
+    el.addEventListener('input', calc);
+    el.addEventListener('change', calc);
+  });
+}
+function flashMetric(el, newText) {
+  if (el.textContent === newText) return;
+  el.textContent = newText;
+  el.classList.add('flash-active');
+  setTimeout(function () { el.classList.remove('flash-active'); }, 150);
+}
+function onCashCurrencyChange(sel) {
+  const row = sel.closest('tr');
+  const riskInput = row.querySelector('.cash-risk');
+  const buyInput = row.querySelector('.cash-buy');
+  const curInput = row.querySelector('.cash-cur');
+  if (sel.value === 'RUB') {
+    riskInput.value = 0; riskInput.disabled = true;
+    buyInput.value = 1; buyInput.disabled = true;
+    curInput.value = 1; curInput.disabled = true;
+  } else {
+    riskInput.disabled = false;
+    buyInput.disabled = false;
+    curInput.disabled = false;
+  }
+  calc();
+}
+function addCashRow() {
+  const tbody = document.querySelector('#cashTable tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td><input type="number" value="0" step="1000"></td>' +
+    '<td><select class="cash-currency" onchange="onCashCurrencyChange(this)">' +
+      '<option value="RUB" selected>RUB</option><option value="USD">USD</option>' +
+      '<option value="EUR">EUR</option><option value="CNY">CNY</option></select></td>' +
+    '<td><input type="number" class="cash-risk" value="0" step="0.1" min="0" max="100" disabled></td>' +
+    '<td><input type="number" class="cash-buy" value="1" step="0.0001" min="0" disabled></td>' +
+    '<td><input type="number" class="cash-cur" value="1" step="0.0001" min="0" disabled></td>' +
+    '<td><span class="profit-cell profit-rub">—</span></td>' +
+    '<td><span class="profit-cell profit-pct">—</span></td>' +
+    '<td><button class="iconbtn" aria-label="Удалить строку" onclick="removeRow(this)">' + trashSvg() + '</button></td>';
+  tbody.appendChild(tr);
+  bindRow(tr);
+  calc();
+}
+function rnd(v, d) { const f = Math.pow(10, d); return Math.round(v * f) / f; }
+function settleCash(currency, amountInCurrency, rate) {
+  const rows = document.querySelectorAll('#cashTable tbody tr');
+  for (const row of rows) {
+    if (row.querySelector('.cash-currency').value === currency) {
+      const inp = row.querySelector('input');
+      inp.value = rnd((parseFloat(inp.value) || 0) - amountInCurrency, 2);
+      return;
+    }
+  }
+  for (const row of rows) {
+    if (row.querySelector('.cash-currency').value === 'RUB') {
+      const inp = row.querySelector('input');
+      inp.value = rnd((parseFloat(inp.value) || 0) - amountInCurrency * rate, 2);
+      return;
+    }
+  }
+  if (rows.length) {
+    const inp = rows[0].querySelector('input');
+    inp.value = rnd((parseFloat(inp.value) || 0) - amountInCurrency * rate, 2);
+  }
+}
+// Проекция: какое маржинальное финансирование ОТКРЫВАЕТ сама сделка.
+// Считаем прирост непокрытия (отрицательной части) по каждой строке: после минус до.
+// Уже существующие короткие позиции, которых заявка не касается, не учитываются.
+function projectFinancing(cashRows, secRows, order) {
+  const empty = { total: 0, cashPart: 0, secPart: 0, hasNegCash: false, hasNegSec: false };
+  if (!order) return empty;
+  const qo = (order.side === 'sell' ? -1 : 1) * order.qty;
+  const neg = function (v) { return v < 0 ? -v : 0; };
+
+  // рублёвая стоимость сделки и её пересчёт в валюту расчёта
+  const rubleCost = qo * order.price * order.rate;
+  const settleCur = order.settleCurrency;
+  const settleRate = order.settleRate || 1;
+
+  let targetIdx = cashRows.findIndex(function (c) { return c.currency === settleCur; });
+  let debit;
+  if (targetIdx !== -1) {
+    debit = rubleCost / settleRate;                    // в валюте расчёта
+  } else {
+    targetIdx = cashRows.findIndex(function (c) { return c.currency === 'RUB'; });
+    if (targetIdx === -1) targetIdx = cashRows.length ? 0 : -1;
+    debit = (targetIdx !== -1 && cashRows[targetIdx].fx) ? rubleCost / cashRows[targetIdx].fx : rubleCost;
+  }
+
+  let cashPart = 0, hasNegCash = false;
+  cashRows.forEach(function (c, i) {
+    if (i !== targetIdx) return;                       // остальные строки заявка не меняет
+    const after = c.amount - debit;
+    const delta = neg(after) - neg(c.amount);          // прирост непокрытия
+    if (delta > 0) { hasNegCash = true; cashPart += delta * c.fx; }
+  });
+
+  let secPart = 0, hasNegSec = false;
+  if (order.rowIndex === -1 || order.rowIndex == null) {
+    // новый актив: позиция после сделки = qo, оценка по цене заявки
+    const dq = neg(qo);
+    if (dq > 0) { hasNegSec = true; secPart += dq * order.price * (order.rate || 1); }
+  } else {
+    secRows.forEach(function (s, i) {
+      if (i !== order.rowIndex) return;                // остальные позиции заявка не меняет
+      const after = s.signedQty + qo;
+      const deltaQty = neg(after) - neg(s.signedQty);  // прирост короткой позиции
+      if (deltaQty > 0) { hasNegSec = true; secPart += deltaQty * order.price * s.rate; }
+    });
+  }
+
+  return { total: cashPart + secPart, cashPart: cashPart, secPart: secPart, hasNegCash: hasNegCash, hasNegSec: hasNegSec };
+}
+function executeTrade() {
+  calc();
+  const r = window.__orderControl;
+  const verdict = document.getElementById('orderVerdict');
+  if (!r || !r.hasOrder) {
+    verdict.classList.remove('ok');
+    verdict.classList.add('no');
+    verdict.textContent = 'Укажите актив и количество для сделки.';
+    return;
+  }
+  if (!r.pass) {
+    // контроль лимитов не пройден — ошибка уже показана в вердикте
+    return;
+  }
+
+  const qoNew = (r.orderSide === 'sell' ? -1 : 1) * r.orderQty;
+  const settleCurN = r.settleCurrency || 'RUB';
+  const settleRateN = getCurrencyRate(settleCurN);
+
+  // Новый актив: создаём строку в таблице ценных бумаг
+  if (r.orderIsNew) {
+    addSecurityRow();
+    const allRows = document.querySelectorAll('#securitiesTable tbody tr');
+    const newRow = allRows[allRows.length - 1];
+    newRow.querySelector('.sec-name').value = r.orderName;
+    newRow.querySelector('.sec-qty').value = rnd(qoNew, 6);
+    newRow.querySelector('.sec-buy').value = rnd(r.orderPrice, 4);
+    newRow.querySelector('.sec-cur').value = rnd(r.orderPrice, 4);
+    // расчёт по сделке (валюта актива по умолчанию RUB, курс 1)
+    const rubleCostN = qoNew * r.orderPrice * 1;
+    const settleAmountN = settleRateN !== 0 ? rubleCostN / settleRateN : rubleCostN;
+    settleCash(settleCurN, settleAmountN, settleRateN);
+    document.getElementById('orderQty').value = 0;
+    document.getElementById('orderAsset').value = '';
+    calc();
+    const vn = document.getElementById('orderVerdict');
+    vn.classList.remove('no');
+    vn.classList.add('ok');
+    vn.textContent = 'Сделка исполнена: открыт новый актив «' + r.orderName + '», риск-параметры обновлены.';
+    return;
+  }
+
+  const rows = document.querySelectorAll('#securitiesTable tbody tr');
+  const row = rows[r.orderIdx];
+  if (!row) return;
+
+  const qtyInput = row.querySelector('.sec-qty');
+  const buyInput = row.querySelector('.sec-buy');
+  const currency = row.querySelector('.sec-currency').value;
+  const rate = currency === 'RUB' ? 1 : (parseFloat(row.querySelector('.sec-rate').value) || 0);
+
+  const qc = parseFloat(qtyInput.value) || 0;                      // текущее знаковое количество (+ long / − short)
+  const curBuy = parseFloat(buyInput.value) || 0;
+  const qo = (r.orderSide === 'sell' ? -1 : 1) * r.orderQty;       // знаковое количество заявки
+  const qn = qc + qo;                                              // новое знаковое количество
+
+  let newBuy;
+  if (qc === 0) {
+    newBuy = r.orderPrice;
+  } else if (Math.sign(qo) === Math.sign(qc)) {
+    // наращивание позиции в ту же сторону → средневзвешенная цена
+    newBuy = (Math.abs(qc) * curBuy + Math.abs(qo) * r.orderPrice) / (Math.abs(qc) + Math.abs(qo));
+  } else if (Math.abs(qo) <= Math.abs(qc)) {
+    // частичное или полное закрытие → цена покупки не меняется
+    newBuy = curBuy;
+  } else {
+    // переворот позиции → цена покупки = цена заявки
+    newBuy = r.orderPrice;
+  }
+
+  // количество знаковое: −100 + 200 = 100, 100 − 10000 = −9900
+  qtyInput.value = rnd(qn, 6);
+  buyInput.value = rnd(newBuy, 4);
+  // цена последней исполненной заявки становится текущей ценой позиции
+  row.querySelector('.sec-cur').value = rnd(r.orderPrice, 4);
+
+  // денежное урегулирование в выбранной валюте расчёта: рублёвая стоимость → валюта расчёта
+  const rubleCost = qo * r.orderPrice * rate;
+  const settleCur = r.settleCurrency || 'RUB';
+  const settleRate = getCurrencyRate(settleCur);
+  const settleAmount = settleRate !== 0 ? rubleCost / settleRate : rubleCost;
+  settleCash(settleCur, settleAmount, settleRate);
+
+  document.getElementById('orderQty').value = 0;
+  calc();
+  const v = document.getElementById('orderVerdict');
+  v.classList.remove('no');
+  v.classList.add('ok');
+  v.textContent = 'Сделка исполнена: позиция и цена покупки пересчитаны, риск-параметры обновлены.';
+}
+function refreshOrderAssetOptions() {
+  const dl = document.getElementById('assetOptions');
+  if (!dl) return;
+  let html = '';
+  document.querySelectorAll('#securitiesTable tbody tr').forEach(function (row) {
+    const name = (row.querySelector('.sec-name').value || '').trim();
+    if (name) html += '<option value="' + name.replace(/"/g, '&quot;') + '"></option>';
+  });
+  dl.innerHTML = html;
+}
+function updateIncome(financingBase, uncoveredGO) {
+  const rateFin = parseFloat(document.getElementById('rateFinancing').value) || 0;
+  const rateGo = parseFloat(document.getElementById('rateGO').value) || 0;
+
+  const finYear = financingBase * rateFin / 100;
+  const goYear = uncoveredGO * rateGo / 100;
+  const finDay = finYear / 365;
+  const goDay = goYear / 365;
+
+  document.getElementById('incFinBase').textContent = fmt(financingBase);
+  document.getElementById('incFinDay').textContent = fmt(finDay);
+  document.getElementById('incFinYear').textContent = fmt(finYear);
+  document.getElementById('incGoBase').textContent = fmt(uncoveredGO);
+  document.getElementById('incGoDay').textContent = fmt(goDay);
+  document.getElementById('incGoYear').textContent = fmt(goYear);
+  document.getElementById('incTotDay').textContent = fmt(finDay + goDay);
+  document.getElementById('incTotYear').textContent = fmt(finYear + goYear);
+
+  const note = document.getElementById('incomeNote');
+  if (note) {
+    note.textContent = 'База финансирования = непокрытый остаток денежных средств (' + fmt(negativeCashRubGlobal) +
+      ') + короткие позиции в бумагах (' + fmt(shortSecRubGlobal) + '). Непокрытое ГО = ГО по фьючерсам (' +
+      fmt(futuresGOGlobal) + ') за вычетом свободных средств (' + fmt(freeCashRubGlobal) + '), но не менее нуля.';
+  }
+}
+var negativeCashRubGlobal = 0, shortSecRubGlobal = 0, futuresGOGlobal = 0, freeCashRubGlobal = 0;
+function calc() {
+  refreshOrderAssetOptions();
+
+  let portfolioValue = 0;
+  let initialMargin = 0;
+  let adjustedMargin = 0;
+  let totalPnl = 0;
+  let totalCostBasis = 0;
+  let orderRowData = null;
+  let futuresGO = 0;
+  const cashRowsData = [];
+  const secRowsData = [];
+
+  document.querySelectorAll('#cashTable tbody tr').forEach(function (row) {
+    const amount = parseFloat(row.querySelector('input').value) || 0;
+    const currency = row.querySelector('.cash-currency').value;
+    const isRub = currency === 'RUB';
+    const riskPct = isRub ? 0 : (parseFloat(row.querySelector('.cash-risk').value) || 0);
+    const buyPrice = isRub ? 1 : (parseFloat(row.querySelector('.cash-buy').value) || 0);
+    const curPrice = isRub ? 1 : (parseFloat(row.querySelector('.cash-cur').value) || 0);
+
+    cashRowsData.push({ amount: amount, currency: currency, fx: curPrice });
+
+    const rubValue = amount * curPrice;
+    portfolioValue += rubValue;
+    const contribution = Math.abs(rubValue) * (riskPct / 100);
+    initialMargin += contribution;
+
+    const profit = amount * (curPrice - buyPrice);
+    const costBasis = Math.abs(amount * buyPrice);
+    const profitPct = costBasis !== 0 ? (profit / costBasis) * 100 : 0;
+    const rubEl = row.querySelector('.profit-rub');
+    const pctEl = row.querySelector('.profit-pct');
+    rubEl.textContent = fmt(profit);
+    rubEl.style.color = profit < 0 ? 'var(--short)' : 'var(--long)';
+    pctEl.textContent = (profitPct >= 0 ? '+' : '') + profitPct.toFixed(2) + '%';
+    pctEl.style.color = profitPct < 0 ? 'var(--short)' : 'var(--long)';
+
+    if (!isRub) {
+      totalPnl += profit;
+      totalCostBasis += Math.abs(amount * buyPrice);
+    }
+  });
+
+  const orderAssetName = (document.getElementById('orderAsset').value || '').trim();
+  let orderIdx = null;
+  document.querySelectorAll('#securitiesTable tbody tr').forEach(function (row, idx) {
+    if (orderIdx === null && (row.querySelector('.sec-name').value || '').trim().toLowerCase() === orderAssetName.toLowerCase() && orderAssetName !== '') {
+      orderIdx = idx;
+    }
+  });
+  const orderSide = document.getElementById('orderSide').value;
+  const orderQty = parseFloat(document.getElementById('orderQty').value) || 0;
+  const orderPrice = parseFloat(document.getElementById('orderPrice').value) || 0;
+  const orderSettleCurrency = document.getElementById('orderSettleCurrency').value;
+  const orderIsNew = orderAssetName !== '' && orderIdx === null;
+  const hasOrder = orderAssetName !== '' && orderQty > 0;
+
+  document.querySelectorAll('#securitiesTable tbody tr').forEach(function (row, idx) {
+    const posSel = row.querySelector('.sec-pos');
+    const currency = row.querySelector('.sec-currency').value;
+    const isRub = currency === 'RUB';
+    const rate = isRub ? 1 : (parseFloat(row.querySelector('.sec-rate').value) || 0);
+    // количество — знаковый источник истины: плюс = long, минус = short
+    const signedQty = parseFloat(row.querySelector('.sec-qty').value) || 0;
+    // метка позиции — производная от знака (для отображения)
+    const dir = signedQty < 0 ? 'short' : 'long';
+    if (posSel.value !== dir) posSel.value = dir;
+    const buyPrice = parseFloat(row.querySelector('.sec-buy').value) || 0;
+    const curPrice = parseFloat(row.querySelector('.sec-cur').value) || 0;
+    const risk = (parseFloat(row.querySelector('.sec-risk').value) || 0) / 100;
+
+    // стоимости в валюте номинала (со знаком позиции)
+    const balanceValue = buyPrice * signedQty;
+    const currentValue = curPrice * signedQty;
+    // рублёвый эквивалент текущей стоимости (со знаком)
+    const currentValueRub = currentValue * rate;
+    const normalContribution = Math.abs(currentValueRub) * risk;
+
+    initialMargin += normalContribution;
+    portfolioValue += currentValueRub;
+
+    // прибыль: (текущая − покупки) × знаковое количество, затем в рубли
+    const profitNominal = (curPrice - buyPrice) * signedQty;
+    const profitRub = profitNominal * rate;
+    const costBasis = Math.abs(buyPrice * signedQty);
+    const profitPct = costBasis !== 0 ? (profitNominal / costBasis) * 100 : 0;
+
+    const balEl = row.querySelector('.sec-balance');
+    const curEl = row.querySelector('.sec-current');
+    balEl.textContent = fmtCur(balanceValue, currency);
+    curEl.textContent = fmtCur(currentValue, currency);
+
+    const rubEl = row.querySelector('.profit-rub');
+    const pctEl = row.querySelector('.profit-pct');
+    rubEl.textContent = fmt(profitRub);
+    rubEl.style.color = profitRub < 0 ? 'var(--short)' : 'var(--long)';
+    pctEl.textContent = (profitPct >= 0 ? '+' : '') + profitPct.toFixed(2) + '%';
+    pctEl.style.color = profitPct < 0 ? 'var(--short)' : 'var(--long)';
+
+    totalPnl += profitRub;
+    totalCostBasis += costBasis * rate;
+
+    secRowsData.push({ signedQty: signedQty, curPrice: curPrice, rate: rate });
+
+    if (hasOrder && idx === orderIdx) {
+      orderRowData = { qCurrent: signedQty, curPrice: curPrice, risk: risk, rate: rate, currency: currency, rowIndex: idx };
+    }
+  });
+
+  // новый актив, которого ещё нет в таблице: считаем как позицию с нуля (RUB, риск по умолчанию)
+  if (hasOrder && orderIsNew && !orderRowData) {
+    orderRowData = { qCurrent: 0, curPrice: orderPrice, risk: NEW_ASSET_RISK, rate: 1, currency: 'RUB', rowIndex: -1, isNew: true, name: orderAssetName };
+  }
+
+  document.querySelectorAll('#futuresTable tbody tr').forEach(function (row) {
+    const inputs = row.querySelectorAll('input');
+    const qty = parseFloat(inputs[1].value) || 0;
+    const goPerContract = parseFloat(inputs[2].value) || 0;
+    const buyPrice = parseFloat(inputs[3].value) || 0;
+    const curPrice = parseFloat(inputs[4].value) || 0;
+    const contribution = qty * goPerContract;
+    initialMargin += contribution;
+    futuresGO += Math.abs(contribution);
+
+    const varMargin = qty * (curPrice - buyPrice);
+    portfolioValue += varMargin;
+
+    const profitPct = buyPrice !== 0 ? ((curPrice - buyPrice) / buyPrice) * 100 : 0;
+    const rubEl = row.querySelector('.profit-rub');
+    const pctEl = row.querySelector('.profit-pct');
+    rubEl.textContent = fmt(varMargin);
+    rubEl.style.color = varMargin < 0 ? 'var(--short)' : 'var(--long)';
+    pctEl.textContent = (profitPct >= 0 ? '+' : '') + profitPct.toFixed(2) + '%';
+    pctEl.style.color = profitPct < 0 ? 'var(--short)' : 'var(--long)';
+
+    totalPnl += varMargin;
+    totalCostBasis += Math.abs(qty * buyPrice);
+  });
+
+  // Скорректированная маржа = контроль по проекции НПР1 после исполнения заявки.
+  // Позиция оценивается по цене заявки (она станет текущей ценой), поэтому
+  // заниженная цена заявки не создаёт фиктивного обеспечения, а проекция точна.
+  adjustedMargin = initialMargin;
+  if (hasOrder && orderRowData) {
+    const qOrderSigned = (orderSide === 'sell') ? -orderQty : orderQty;
+    const qTotal = orderRowData.qCurrent + qOrderSigned;
+    const P = orderPrice; // цена заявки становится текущей ценой позиции
+    // изменение начальной маржи (вся позиция переоценивается по цене заявки)
+    const deltaIM = (Math.abs(qTotal) * P - Math.abs(orderRowData.qCurrent) * orderRowData.curPrice) * orderRowData.risk * orderRowData.rate;
+    // изменение стоимости портфеля: переоценка имеющейся позиции с текущей цены на цену заявки
+    const deltaPV = orderRowData.qCurrent * (P - orderRowData.curPrice) * orderRowData.rate;
+    adjustedMargin = initialMargin + deltaIM - deltaPV;
+  }
+
+  const minMargin = initialMargin / 2;
+  const npr1 = portfolioValue - initialMargin;
+  const npr2 = portfolioValue - minMargin;
+  const denom = initialMargin - minMargin;
+  const rawUds = denom !== 0 ? (portfolioValue - minMargin) / denom : null;
+  const uds = rawUds === null ? null : clamp(rawUds, -9.99, 9.99);
+
+  flashMetric(document.getElementById('pv'), fmt(portfolioValue));
+  flashMetric(document.getElementById('im'), fmt(initialMargin));
+  flashMetric(document.getElementById('am'), fmt(adjustedMargin));
+  flashMetric(document.getElementById('mm'), fmt(minMargin));
+
+  const n1el = document.getElementById('n1');
+  flashMetric(n1el, fmt(npr1));
+  n1el.style.color = npr1 < 0 ? 'var(--short)' : 'var(--ink)';
+
+  const n2el = document.getElementById('n2');
+  flashMetric(n2el, fmt(npr2));
+  n2el.style.color = npr2 < 0 ? 'var(--short)' : 'var(--ink)';
+
+  flashMetric(document.getElementById('uds'), uds === null ? '—' : uds.toFixed(2));
+
+  const totalPnlPct = totalCostBasis !== 0 ? (totalPnl / totalCostBasis) * 100 : 0;
+  const pnlEl = document.getElementById('pnl');
+  const pnlText = fmt(totalPnl) + '  (' + (totalPnlPct >= 0 ? '+' : '') + totalPnlPct.toFixed(2) + '%)';
+  flashMetric(pnlEl, pnlText);
+  pnlEl.style.color = totalPnl < 0 ? 'var(--short)' : 'var(--long)';
+
+  const reqLine = document.getElementById('reqLine');
+  const reqAmount = initialMargin - portfolioValue;
+  if (reqAmount > 0) {
+    reqLine.textContent = 'Требование на пополнение: ' + fmt(reqAmount);
+    reqLine.classList.add('show');
+  } else {
+    reqLine.classList.remove('show');
+  }
+
+  const verdict = document.getElementById('orderVerdict');
+  verdict.classList.remove('ok', 'no');
+  if (!hasOrder) {
+    verdict.textContent = 'Заявка не выставлена — скорректированная маржа равна начальной.';
+  } else if (portfolioValue >= adjustedMargin) {
+    verdict.textContent = 'Заявка пройдёт: после исполнения НПР1 = ' + fmt(portfolioValue - adjustedMargin) + ' ≥ 0 (стоимость портфеля покрывает скорректированную маржу ' + fmt(adjustedMargin) + ').';
+    verdict.classList.add('ok');
+  } else {
+    verdict.textContent = 'Заявка отклонена: после исполнения НПР1 = ' + fmt(portfolioValue - adjustedMargin) + ' < 0 — по 6681-У сделка не допускается (скорр. маржа ' + fmt(adjustedMargin) + ' > стоимости портфеля ' + fmt(portfolioValue) + ').';
+    verdict.classList.add('no');
+  }
+
+  window.__orderControl = {
+    hasOrder: hasOrder,
+    pass: portfolioValue >= adjustedMargin,
+    orderIdx: orderIdx,
+    orderSide: orderSide,
+    orderQty: orderQty,
+    orderPrice: orderPrice,
+    settleCurrency: orderSettleCurrency,
+    orderIsNew: orderIsNew,
+    orderName: orderAssetName
+  };
+  const execBtn = document.getElementById('executeBtn');
+  if (execBtn) execBtn.disabled = false;
+
+  // Информационно: приведёт ли сделка к маржинальному финансированию
+  const fnNote = document.getElementById('financingNote');
+  if (fnNote) {
+    const fin = (hasOrder && orderRowData)
+      ? projectFinancing(cashRowsData, secRowsData, {
+          side: orderSide, qty: orderQty, price: orderPrice,
+          currency: orderRowData.currency, rate: orderRowData.rate, rowIndex: orderRowData.rowIndex,
+          curPrice: orderRowData.curPrice,
+          settleCurrency: orderSettleCurrency, settleRate: getCurrencyRate(orderSettleCurrency)
+        })
+      : null;
+    if (fin && fin.total > 0) {
+      const parts = [];
+      if (fin.hasNegCash) parts.push('непокрытый остаток денежных средств ' + fmt(fin.cashPart));
+      if (fin.hasNegSec) parts.push('короткая позиция в ценных бумагах ' + fmt(fin.secPart));
+      fnNote.innerHTML = 'В результате исполнения сделки будет открыто маржинальное финансирование на сумму <span class="fn-sum">' + fmt(fin.total) + '</span>.' +
+        '<span class="fn-detail">В том числе: ' + parts.join('; ') + '.</span>';
+      fnNote.classList.add('show');
+    } else {
+      fnNote.classList.remove('show');
+    }
+  }
+
+  // Доходы консультанта: база маржинального финансирования и непокрытого ГО
+  let negativeCashRub = 0, freeCashRub = 0;
+  cashRowsData.forEach(function (c) {
+    const rub = c.amount * c.fx;
+    if (rub < 0) negativeCashRub += -rub;
+    else freeCashRub += rub;
+  });
+  let shortSecRub = 0;
+  secRowsData.forEach(function (s) {
+    if (s.signedQty < 0) shortSecRub += Math.abs(s.signedQty) * s.curPrice * s.rate;
+  });
+  const financingBase = negativeCashRub + shortSecRub;
+  const uncoveredGO = Math.max(0, futuresGO - freeCashRub);
+  negativeCashRubGlobal = negativeCashRub;
+  shortSecRubGlobal = shortSecRub;
+  futuresGOGlobal = futuresGO;
+  freeCashRubGlobal = freeCashRub;
+  updateIncome(financingBase, uncoveredGO);
+
+  const pill = document.getElementById('statusPill');
+  let statusColor, statusText;
+  if (portfolioValue >= adjustedMargin) {
+    statusColor = 'var(--long)';
+    statusText = 'Нормальный';
+  } else if (portfolioValue >= initialMargin) {
+    statusColor = 'var(--warn)';
+    statusText = 'Ограничение';
+  } else if (portfolioValue >= minMargin) {
+    statusColor = 'var(--req)';
+    statusText = 'Требование';
+  } else {
+    statusColor = 'var(--short)';
+    statusText = 'Закрытие';
+  }
+  document.documentElement.style.setProperty('--status', statusColor);
+  pill.textContent = statusText;
+}
+
+document.querySelectorAll('#cashTable tbody tr, #securitiesTable tbody tr, #futuresTable tbody tr').forEach(bindRow);
+document.getElementById('orderAsset').addEventListener('input', calc);
+document.getElementById('orderAsset').addEventListener('change', calc);
+document.getElementById('orderSide').addEventListener('change', calc);
+document.getElementById('orderQty').addEventListener('input', calc);
+document.getElementById('orderPrice').addEventListener('input', calc);
+document.getElementById('orderSettleCurrency').addEventListener('change', calc);
+document.getElementById('rateFinancing').addEventListener('input', calc);
+document.getElementById('rateGO').addEventListener('input', calc);
+calc();
+</script>
+
+
+</body>
+</html>
